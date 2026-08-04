@@ -1,0 +1,27 @@
+# Netlify build config. `output: 'export'` in next.config.mjs makes `next build` emit a
+# plain static site to out/, so Netlify just serves files — no Next.js runtime involved.
+
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# The generated WebP renditions are content-addressed by slug and only change when
+# `npm run images` is re-run, so they can be cached hard.
+[[headers]]
+  for = "/species/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
