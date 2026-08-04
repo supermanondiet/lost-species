@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.DS_Store
+*.log
+next-env.d.ts
+
+# build artifacts
+tsconfig.tsbuildinfo
+
+# local env (NEXT_PUBLIC_COUNTDOWN_SECONDS etc.)
+.env*.local
+.vercel

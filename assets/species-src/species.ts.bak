@@ -1,0 +1,81 @@
+// Dataset: real species records (Vietnamese entries + placeholder examples).
+// `lost` may be a year (1627) or text like 'Không rõ' / '~1980'.
+// `accent` drives the per-card tint and the fallback aura colour.
+// Media is optional — image = grid thumbnail, video/audio = detail view.
+
+export interface Species {
+  id: string;
+  name: string;       // common name
+  binomial: string;   // latin
+  lost: number | string;   // year (1681), or text like 'Không rõ' / '~1980'
+  region: string;
+  blurb: string;      // original, factual, short
+  accent: string;     // hex tint (also the fallback aura colour)
+  image?: string;     // '/species/dodo.jpg'  — thumbnail shown in the grid frame
+  video?: string;     // '/species/dodo.mp4'  — plays in the detail view on click (and in the grid only if no image)
+  audio?: string;     // '/species/dodo.mp3'  — plays in the detail view while sound is on
+}
+
+export const SPECIES: Species[] = [
+  { id: 'Cầy rái cá', name: 'Cầy Rái Cá', binomial: 'Cynogale bennettii', lost: 'Không rõ', region: 'Vietnam', accent: '#8a7a52',
+    blurb: 'Cầy rái cá được xếp vào nhóm nguy cấp (Endangered) do mất sinh cảnh, chuyển đổi rừng thành đất nông nghiệp và đồn điền, cùng với áp lực săn bắt ở một số khu vực. Các vùng đầm lầy và rừng ngập nước – môi trường sống quan trọng của loài – đang suy giảm nhanh, khiến quần thể ngày càng bị chia cắt..' },
+  { id: 'Bò Xám', name: 'Bò Xám', binomial: 'Kouprey, Bos sauveli', lost: '~1980', region: 'Vietnam', accent: '#9a6a3a',
+    image: '/species/bo-xam.jpg',
+    blurb: 'Chiến tranh, săn bắt và mất sinh cảnh được xem là các nguyên nhân chính khiến quần thể suy giảm nghiêm trọng; dù đã có nhiều cuộc khảo sát trong nhiều thập kỷ, chưa có bằng chứng đáng tin cậy xác nhận một quần thể còn tồn tại trong tự nhiên. Vì vậy, bò xám thường được mô tả là có thể đã tuyệt chủng.' },
+  { id: 'cá sấu xiêm', name: 'Cá Sấu Xiêm', binomial: 'Siamese crocodile, Crocodylus siamensis', lost: 'Không rõ', region: 'Vietnam', accent: '#3a4a5a',
+    blurb: 'Quần thể hoang dã hiện chỉ còn rải rác ở một số khu vực của Campuchia, Lào và một vài nơi khác trong khu vực; tại nhiều quốc gia trước đây từng phân bố, loài này đã suy giảm nghiêm trọng hoặc biến mất ngoài tự nhiên.' },
+  { id: 'Hổ Đông Dương', name: 'Hổ Đông Dương', binomial: 'Panthera tigris corbetti', lost: 'Không rõ', region: 'Vietnam', accent: '#7a5a3a',
+    blurb: 'Hiện nay, các quần thể sinh sản ổn định chủ yếu còn tập trung ở các khu rừng được bảo vệ của Thái Lan, trong khi nhiều quốc gia khác chỉ còn số lượng rất ít hoặc đã mất quần thể sinh sản.' },
+  { id: 'hươu sao', name: 'Hươu Sao', binomial: 'Cervus nippon', lost: 'Không rõ', region: 'Vietnam', accent: '#5a6a7a',
+    blurb: 'Với quần thể hoang dã ở Việt Nam, nhiều nguồn đánh giá rằng loài này đã biến mất khỏi tự nhiên hoặc chỉ còn nếu có thì ở mức cực kỳ hiếm.' },
+  { id: 'Mang Trường Sơn', name: 'Mang Trường Sơn', binomial: 'Annamite muntjac, Muntiacus truongsonensis', lost: 'Không rõ', region: 'Vietnam', accent: '#6a8a4a',
+    blurb: "Theo đánh giá của IUCN, tình trạng của loài hiện được xếp là Thiếu dữ liệu (Data Deficient – DD), do số lượng cá thể và phạm vi phân bố vẫn chưa được xác định đầy đủ. Tuy vậy, các nhà bảo tồn cho rằng mất sinh cảnh và săn bắt bằng bẫy dây là những mối đe dọa đáng kể đối với loài cũng như nhiều động vật đặc hữu khác của dãy Trường Sơn.." },
+  { id: 'Thỏ vằn Trường Sơn', name: 'Thỏ Vằn Trường Sơn', binomial: 'Annamite striped rabbit, Nesolagus timminsi', lost: 'Không rõ', region: 'Vietnam', accent: '#6a5a4a',
+    blurb: 'Mối đe dọa lớn nhất không phải là săn bắt có chủ đích mà là bẫy dây đặt để bắt nhiều loài thú rừng khác, khiến thỏ cũng bị mắc bẫy. Ngoài ra, mất và phân mảnh sinh cảnh do mở đường và chuyển đổi đất rừng cũng làm suy giảm quần thể.' },
+  { id: 'Voọc Cát Bà', name: 'Voọc Cát Bà', binomial: 'Cat Ba langur, Trachypithecus poliocephalus', lost: 'Không rõ', region: 'Vietnam', accent: '#4a6a7a',
+    blurb: 'Săn bắt trái phép trong quá khứ và mất sinh cảnh đã khiến số lượng voọc Cát Bà suy giảm nghiêm trọng từ hàng nghìn cá thể xuống chỉ còn vài chục vào đầu những năm 2000.' },
+  { id: 'mang lớn', name: 'Mang Lớn', binomial: 'Giant muntjac', lost: 'Không rõ', region: 'Vietnam', accent: '#b08a2a',
+    blurb: 'Phạm vi phân bố của mang lớn tập trung ở dãy Trường Sơn, bao gồm các khu vực thuộc Việt Nam và Lào. Những quần thể còn lại chủ yếu tồn tại trong các khu rừng tương đối nguyên vẹn, vì vậy việc bảo vệ sinh cảnh và kiểm soát nạn săn bắt được xem là những biện pháp quan trọng nhất để bảo tồn loài động vật đặc hữu và hiếm gặp này.' },
+  { id: 'Tê giác Java', name: 'Tê giác Java', binomial: 'Rhinoceros sondaicus', lost: 2010, region: 'Vietnam', accent: '#3a5a6a',
+    blurb: 'Tháng 4 năm 2010, bộ xương của cá thể tê giác cuối cùng tại Việt Nam được phát hiện với dấu hiệu bị bắn và cưa mất sừng. Sau các phân tích di truyền và khảo sát hiện trường, đến năm 2011 các tổ chức bảo tồn xác nhận tê giác Java đã tuyệt chủng tại Việt Nam. Đây được xem là một trong những thất bại đáng chú ý của công tác bảo tồn động vật hoang dã trong khu vực.' },
+  { id: 'ivory-bill', name: 'Ivory-billed Woodpecker', binomial: 'Campephilus principalis', lost: 1944, region: 'Southern U.S.', accent: '#7a4a3a',
+    blurb: 'A ghost of old-growth swamp forest, subject of decades of unconfirmed searches and a contested status.' },
+  { id: 'bramble-cay-melomys', name: 'Bramble Cay Melomys', binomial: 'Melomys rubicola', lost: 2016, region: 'Torres Strait', accent: '#5a7a5a',
+    blurb: 'A small island rodent, widely cited as the first mammal lost primarily to human-driven sea-level rise.' },
+  { id: 'aurochs', name: 'Aurochs', binomial: 'Bos primigenius', lost: 1627, region: 'Europe', accent: '#4a3f33',
+    blurb: 'The massive wild ox ancestral to domestic cattle; the last known cow died in a Polish forest.' },
+  { id: 'tarpan', name: 'Tarpan', binomial: 'Equus ferus ferus', lost: 1909, region: 'Eurasian Steppe', accent: '#6b5d48',
+    blurb: 'A wild horse of the open steppe lost to hunting and crossbreeding with domestic stock.' },
+  { id: 'moa', name: 'Giant Moa', binomial: 'Dinornis robustus', lost: 1445, region: 'New Zealand', accent: '#5c5036',
+    blurb: 'Towering flightless birds that fell within roughly a century of the first human settlement of the islands.' },
+  { id: 'haasts-eagle', name: "Haast's Eagle", binomial: 'Hieraaetus moorei', lost: 1400, region: 'New Zealand', accent: '#7a5230',
+    blurb: 'The largest eagle ever known, it preyed on moa and disappeared once its prey was gone.' },
+  { id: 'elephant-bird', name: 'Elephant Bird', binomial: 'Aepyornis maximus', lost: 1300, region: 'Madagascar', accent: '#6a5a3a',
+    blurb: 'A three-metre flightless giant whose enormous eggs survive in museums long after the bird itself vanished.' },
+  { id: 'huia', name: 'Huia', binomial: 'Heteralocha acutirostris', lost: 1907, region: 'New Zealand', accent: '#2f2f33',
+    blurb: 'A striking wattlebird in which male and female bills differed sharply; prized feathers hastened its end.' },
+  { id: 'labrador-duck', name: 'Labrador Duck', binomial: 'Camptorhynchus labradorius', lost: 1878, region: 'North America', accent: '#41505c',
+    blurb: 'A poorly understood sea duck that disappeared early, for reasons still not fully explained.' },
+  { id: 'eskimo-curlew', name: 'Eskimo Curlew', binomial: 'Numenius borealis', lost: 1963, region: 'Americas', accent: '#7a6a4a',
+    blurb: 'A long-distance migrant shorebird shot in huge numbers; sightings dwindled to silence.' },
+  { id: 'caribbean-monk-seal', name: 'Caribbean Monk Seal', binomial: 'Neomonachus tropicalis', lost: 1952, region: 'Caribbean', accent: '#46535a',
+    blurb: 'The only seal native to the Caribbean, hunted for oil until the colonies were gone.' },
+  { id: 'japanese-sea-lion', name: 'Japanese Sea Lion', binomial: 'Zalophus japonicus', lost: 1974, region: 'Sea of Japan', accent: '#3f4a52',
+    blurb: 'Once common along Japanese coasts, lost to hunting and the disruptions of the twentieth century.' },
+  { id: 'schomburgks-deer', name: "Schomburgk's Deer", binomial: 'Rucervus schomburgki', lost: 1938, region: 'Thailand', accent: '#6e5236',
+    blurb: 'A wetland deer of central Thailand erased as its marshes were drained for rice cultivation.' },
+  { id: 'bubal-hartebeest', name: 'Bubal Hartebeest', binomial: 'Alcelaphus buselaphus buselaphus', lost: 1923, region: 'North Africa', accent: '#8a6a3e',
+    blurb: 'A North African antelope known to antiquity, hunted out across its range by the early 20th century.' },
+  { id: 'western-black-rhino', name: 'Western Black Rhinoceros', binomial: 'Diceros bicornis longipes', lost: 2011, region: 'West Africa', accent: '#3a3a36',
+    blurb: 'A rhino subspecies declared extinct after poaching for horn outpaced every effort to protect it.' },
+  { id: 'pinta-tortoise', name: 'Pinta Island Tortoise', binomial: 'Chelonoidis abingdonii', lost: 2012, region: 'Galapagos', accent: '#55512f',
+    blurb: 'Ended with "Lonesome George," the last of his kind, who died without leaving offspring.' },
+  { id: 'spix-macaw', name: "Spix's Macaw", binomial: 'Cyanopsitta spixii', lost: 2000, region: 'Brazil', accent: '#2f5a72',
+    blurb: 'A slate-blue parrot now extinct in the wild, surviving only through captive-breeding programs.' },
+  { id: 'poouli', name: "Po'ouli", binomial: 'Melamprosops phaeosoma', lost: 2004, region: 'Hawaii', accent: '#5a4a3a',
+    blurb: 'A Hawaiian honeycreeper found late and lost fast; the last known bird died in captivity.' },
+  { id: 'kauai-oo', name: "Kauai O'o", binomial: 'Moho braccatus', lost: 1987, region: 'Hawaii', accent: '#33403a',
+    blurb: "A forest bird whose final recorded song was a male calling for a mate that no longer existed." },
+  { id: 'falkland-wolf', name: 'Falkland Islands Wolf', binomial: 'Dusicyon australis', lost: 1876, region: 'Falkland Islands', accent: '#7a6750',
+    blurb: 'The only native land mammal of the Falklands; its tameness made it easy to eliminate.' },
+];
