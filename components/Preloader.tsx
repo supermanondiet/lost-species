@@ -9,7 +9,7 @@ import { ease } from '@/animations/easings';
 //
 // The bar isn't a simulation any more: it fetches and decodes every gallery thumbnail, and
 // each photo that lands writes one more name into a pre-ruled memorial register. So the wait
-// *is* the opening gesture — the record being kept — and when the veil parts the field behind
+// *is* the opening gesture; the record being kept; and when the veil parts the field behind
 // it is already painted instead of showing a screen of blank cards.
 //
 // All 26 lines are ruled from the first frame, so the total is tangible before anything has
@@ -20,7 +20,7 @@ import { ease } from '@/animations/easings';
 // cache, and never runs ahead of what has actually loaded on a slow one.
 //
 // MIN_STEP is deliberately shorter than a line's 0.85s write, so several lines are always
-// mid-animation — the page reads as one continuous wash of ink rather than 26 discrete pops.
+// mid-animation; the page reads as one continuous wash of ink rather than 26 discrete pops.
 // INTRO_HOLD covers the ruling drawing itself in, so the opening second is spent ruling the
 // page rather than staring at a finished blank one.
 const MIN_STEP = 105;
@@ -44,7 +44,7 @@ export function Preloader() {
     setReduced(lowMotion);
 
     // Decode rather than merely load: decode() resolves when the bitmap is ready to paint, so
-    // entering the experience can't stall on 26 simultaneous decodes. Errors resolve too — one
+    // entering the experience can't stall on 26 simultaneous decodes. Errors resolve too; one
     // missing file must never wedge the loader.
     ROLL.forEach((s) => {
       const img = new Image();
@@ -86,8 +86,8 @@ export function Preloader() {
         // layer above the field that could ever swallow input (grain, vignette, cursor and
         // atmosphere are all already transparent to events). The gallery's wheel/mousedown/
         // touchstart handlers only act when the event target is inside [data-field], so if
-        // this sheet lingers even one frame past the veil panels sliding away — a stalled
-        // exit animation, a slow frame — every click AND the wheel die together while the
+        // this sheet lingers even one frame past the veil panels sliding away; a stalled
+        // exit animation, a slow frame; every click AND the wheel die together while the
         // gallery looks perfectly normal behind it. Only the Enter button needs events.
         <motion.div className="pointer-events-none fixed inset-0 z-[200] text-ink">
           {/* ── the veil: two paper panels that part vertically on exit ── */}
@@ -118,7 +118,7 @@ export function Preloader() {
             />
           </motion.div>
 
-          {/* hairline ink seam — draws from the centre, then dissolves as the veil parts */}
+          {/* hairline ink seam, draws from the centre, then dissolves as the veil parts */}
           <motion.div
             className="absolute left-[10vw] right-[10vw] top-[calc(50%-0.5px)] h-px bg-ink"
             style={{ originX: 0.5 }}
@@ -166,12 +166,12 @@ export function Preloader() {
               Những loài đã mất
             </motion.h1>
 
-            {/* THE LEDGER — all 26 lines are ruled from the first frame; each fills as its
+            {/* THE LEDGER, all 26 lines are ruled from the first frame; each fills as its
                 photo finishes decoding. Type is sized off viewport height so the whole
                 register always fits without scrolling, and it splits into two columns on
                 wide screens (reads like a printed index) and on short ones (landscape phones).
-                grid-flow-col + 13 explicit rows keeps that two-column form reading as an index
-                — 01-13 down the left, 14-26 down the right — not a row-major zig-zag. */}
+                grid-flow-col + 13 explicit rows keeps that two-column form reading as an
+                index: 01-13 down the left, 14-26 down the right, not a row-major zig-zag. */}
             <motion.div
               className="mt-[2.6dvh] grid w-full max-w-[34rem] gap-x-12 [--row:clamp(15px,2.05dvh,30px)] [@media(max-height:560px)]:[--row:11px] [@media(max-height:560px)]:[font-size:9px] md:max-w-[62rem] md:grid-flow-col md:grid-rows-[repeat(13,minmax(0,1fr))] [@media(max-height:560px)]:grid-flow-col [@media(max-height:560px)]:grid-rows-[repeat(13,minmax(0,1fr))]"
               style={{ fontSize: 'clamp(9px, 1.3dvh, 15px)' }}
@@ -186,12 +186,12 @@ export function Preloader() {
                     key={s.id}
                     // FIXED height, and every element that will ever occupy the line is present
                     // from the first frame. Writing a name only changes opacity/transform, so
-                    // nothing below it ever reflows — the whole page stays perfectly still.
+                    // nothing below it ever reflows; the whole page stays perfectly still.
                     className="relative flex items-center gap-[0.7em]"
                     style={{ height: 'var(--row)' }}
                     variants={{ out: { opacity: 0, y: -8, transition: { duration: 0.3 } } }}
                   >
-                    {/* the ruling — one hairline per line, edge to edge like real ledger paper.
+                    {/* the ruling, one hairline per line, edge to edge like real ledger paper.
                         It draws itself left-to-right during the intro hold, so the page rules
                         itself before a single name is written. */}
                     <motion.span
@@ -220,7 +220,7 @@ export function Preloader() {
                       <motion.span
                         layoutId="pen"
                         aria-hidden
-                        // absolutely placed so it sits in the gutter without being a flex item —
+                        // absolutely placed so it sits in the gutter without being a flex item;
                         // a pen that pushed the line's text sideways as it arrived would put
                         // back exactly the jitter the fixed row height removes
                         className="pointer-events-none absolute left-[calc(2ch+0.28em)] top-[calc(50%-0.45em)] h-[0.9em] w-px bg-ink/50"
@@ -232,7 +232,7 @@ export function Preloader() {
                       />
                     )}
 
-                    {/* written content — always mounted, revealed by opacity + a 4px settle */}
+                    {/* written content, always mounted, revealed by opacity + a 4px settle */}
                     <motion.span
                       className="relative flex min-w-0 flex-1 items-baseline gap-[0.7em]"
                       initial={false}
@@ -253,7 +253,7 @@ export function Preloader() {
               })}
             </motion.div>
 
-            {/* hairline progress rule — the register itself is the readout now, so the
+            {/* hairline progress rule, the register itself is the readout now, so the
                 numeric count is gone and only the ink line tracks how far along we are */}
             <div className="mt-[2.6dvh] flex w-full max-w-[34rem] flex-col items-center md:max-w-[62rem]">
               <div className="h-px w-full overflow-hidden bg-ink/15">
@@ -269,7 +269,7 @@ export function Preloader() {
 
             {/* The closing line and the button live in a slot that is reserved from the first
                 frame. Letting them mount into a justify-center column would shove the whole
-                register upward at the exact moment of arrival — the page must be still there. */}
+                register upward at the exact moment of arrival, the page must be still there. */}
             <div className="flex h-[15dvh] min-h-[104px] shrink-0 flex-col items-center justify-start pt-[2.6dvh] [@media(max-height:560px)]:h-[84px] [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:pt-2">
             <AnimatePresence>
               {loaded && (

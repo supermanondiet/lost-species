@@ -17,17 +17,17 @@ const SMOOTH = 0.028;                       // heavier lerp -> longer, silkier g
 const SPEEDS = [1, 0.9, 1.06];              // subtle parallax between rows...
 const DIRS = [1, 1, 1];                     // ...but every row travels the SAME way when dragging
 
-export const CARD_VH = 56;                  // card HEIGHT (vh) — a touch smaller so more frames read at once
+export const CARD_VH = 56;                  // card HEIGHT (vh), a touch smaller so more frames read at once
 const CARD_W_VH = CARD_VH;                  // 1:1 square (width = height)
 const HGAP_VW = 11;                         // wide horizontal gap (vw) -> only ~3-4 cards/row
 export const VGAP_PX = 150;                 // wide row gap (px) -> rows overflow; look up/down to reach them
 
-// mobile / touch: cards are deliberately LARGE — the three rows overflow the phone
+// mobile / touch: cards are deliberately LARGE; the three rows overflow the phone
 // screen in both axes, so only ~one frame reads at a time and the user has to travel:
 // swipe horizontally to move along the rows, swipe vertically to look up/down at the
 // hidden rows (the touch-pan camera in SpeciesField). Same "navigate a space" feel
 // as desktop instead of a fully visible grid.
-const CARD_VW_M = 80;                        // portrait card side (vw) — most of the width
+const CARD_VW_M = 80;                        // portrait card side (vw), most of the width
 const CARD_MAX_VH_M = 46;                    // height cap so landscape overflows without exploding
 const HGAP_VW_M = 12;                        // wide gap -> fewer frames per screen
 const VGAP_VH_M = 10;                        // tall row gap -> rows spill past the viewport
@@ -81,7 +81,7 @@ const jitter = (i: number) => (i % 2 === 0 ? -1 : 1) * (0.7 + ((i * 17) % 7) / 1
 export function InfiniteGallery({ list }: { list: Species[] }) {
   // Mobile and desktop both use THREE rows; only the card sizing differs. Because the row
   // COUNT never changes with the viewport, the tracks/cards are never torn down and rebuilt
-  // on resize or orientation change (only `mobile` toggles the CSS sizes) — a real win on phones.
+  // on resize or orientation change (only `mobile` toggles the CSS sizes); a real win on phones.
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
     const update = () => setMobile(isMobileLayout(window.innerWidth));
@@ -103,11 +103,11 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') {
-      console.log('[lost-species] WAVE build v22 —', rows.map((r) => r.length), 'cards/row');
+      console.log('[lost-species] WAVE build v22:', rows.map((r) => r.length), 'cards/row');
     }
     // The gallery must be inert while the preloader is still up (its window-level
     // mouseup would otherwise "open" a card hidden behind the loader and swallow the
-    // Enter click — the "have to click Enter twice" bug) and while a detail modal is
+    // Enter click; the "have to click Enter twice" bug) and while a detail modal is
     // open (the mouse should only interact with the modal, closed via its button).
     const inputLocked = () => {
       const s = useExperience.getState();
@@ -116,7 +116,7 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
       return !s.entered || s.activeSpecies !== null || Date.now() - s.enteredAt < 2100;
     };
 
-    // These listeners live on window, so they see EVERY touch/click — including ones
+    // These listeners live on window, so they see EVERY touch/click; including ones
     // meant for the UI layered above the field (About / audio buttons, modal backdrops).
     // A gesture belongs to the gallery only when it starts on the field itself
     // ([data-field] in SpeciesField); anything else keeps its native behavior, otherwise
@@ -137,11 +137,15 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
     // Open the card under the release point. The cards live in a deep 3D transform chain
     // (perspective + preserve-3d + per-card rotate/translateZ + camera rotation), and
     // browser hit-testing (elementFromPoint / native `click` target) is unreliable through
-    // it — so instead we measure every card's real on-screen box with getBoundingClientRect
+    // it; so instead we measure every card's real on-screen box with getBoundingClientRect
     // and pick the nearest one containing the cursor. Robust to all the motion, and a little
     // forgiving near the edges.
     const openAt = (x: number, y: number) => {
       let bestId: string | undefined;
+      // The winning card's on-screen box is also the origin the detail view flies from, so
+      // keep it rather than measuring the same thing twice. It's captured at release, which
+      // is what makes the plate launch from the card's real position even mid-drag.
+      let bestOrigin: { cx: number; cy: number; w: number } | undefined;
       let bestDist = Infinity;
       cardEls.current.forEach((arr) => {
         arr?.forEach((el) => {
@@ -151,11 +155,15 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
           const cx = r.left + r.width / 2;
           const cy = r.top + r.height / 2;
           const d = (x - cx) ** 2 + (y - cy) ** 2;
-          if (d < bestDist) { bestDist = d; bestId = el.dataset.speciesId; }
+          if (d < bestDist) {
+            bestDist = d;
+            bestId = el.dataset.speciesId;
+            bestOrigin = { cx, cy, w: r.width };
+          }
         });
       });
       if (!bestId) return false;
-      useExperience.getState().setActiveSpecies(bestId);
+      useExperience.getState().setActiveSpecies(bestId, bestOrigin);
       return true;
     };
 
@@ -170,7 +178,7 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
       const x = e.touches[0].clientX, y = e.touches[0].clientY;
       // horizontal swipe travels along the rows (slow, deliberate)
       target.current += (lx - x) * TOUCH_FACTOR;
-      // vertical swipe pans the camera up/down to reach the overflowing rows —
+      // vertical swipe pans the camera up/down to reach the overflowing rows;
       // content follows the finger; clamped so you can't pan past the field.
       const gridH = galleryGridHeight(window.innerWidth, window.innerHeight);
       const range = Math.max(0, (gridH - window.innerHeight) / 2);
@@ -182,7 +190,7 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
       const onField = touchOnField;
       touchOnField = false;
       if (!onField || inputLocked()) return;       // tap on UI chrome -> let its own click fire
-      if (touchMoved > 8) return;                 // that was a swipe, not a tap — don't open
+      if (touchMoved > 8) return;                 // that was a swipe, not a tap, don't open
       const t = e.changedTouches[0];
       if (!t) return;
       e.preventDefault();                          // suppress the synthesized ghost click
@@ -221,7 +229,7 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
       } else if (openAt(e.clientX, e.clientY)) {
         // We opened the card on mouseup. The browser still dispatches a trailing `click`
         // at these coords, but the detail backdrop now covers them and its onClick would
-        // immediately close what we just opened — so swallow that one click.
+        // immediately close what we just opened; so swallow that one click.
         const swallow = (ev: MouseEvent) => {
           ev.stopPropagation(); ev.preventDefault();
           window.removeEventListener('click', swallow, true);
@@ -244,7 +252,22 @@ export function InfiniteGallery({ list }: { list: Species[] }) {
       // drift runs from the moment of Enter (the field is alive while the veil parts);
       // it pauses only while dragging or while a detail modal is open
       const st = useExperience.getState();
-      if (!dragging && st.entered && st.activeSpecies === null) target.current += AUTO_DRIFT;
+
+      // Park the whole loop while a story is open. Stopping the DRIFT was never enough:
+      // the body below rewrites style.transform on every track and every card; roughly
+      // 156 elements, each rebuilding a four-part 3D transform string; which re-composites
+      // the entire preserve-3d field every frame. It kept doing that behind the detail
+      // view, where the field sits at opacity 0 and nobody can see it.
+      //
+      // Measured across a species walk: this loop alone accounted for a sustained run of
+      // 50–75ms frames. The transforms are already correct and nothing is moving, so
+      // skipping the work leaves the field exactly where it was for when you come back.
+      if (st.activeSpecies !== null) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+
+      if (!dragging && st.entered) target.current += AUTO_DRIFT;
       current.current = lerp(current.current, target.current, SMOOTH);
       const velocity = target.current - current.current;
 

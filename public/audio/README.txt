@@ -5,4 +5,4 @@ Place one looping track here:
 
 It plays in the grid once the visitor clicks Enter and turns sound on (bottom-right toggle),
 and pauses automatically while a detail view is open so the per-species audio can play.
-If the file is absent, the site is simply silent — nothing breaks.
+If the file is absent, the site is simply silent; nothing breaks.

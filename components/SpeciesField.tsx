@@ -11,13 +11,14 @@ import { ease } from '@/animations/easings';
 // Single screen: three infinite horizontal rows inside a mouse-driven "camera". The
 // rows total >100vh (they overflow), and moving the mouse pans + tilts the whole stage
 // vertically so you can look UP to reveal the top row and DOWN to reveal the bottom one
-// — a real 3D-space feel. Only one transform is written per frame, so it stays cheap.
+//; a real 3D-space feel. Only one transform is written per frame, so it stays cheap.
 export function SpeciesField() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const audioOn = useExperience((s) => s.audioOn);
   const toggleAudio = useExperience((s) => s.toggleAudio);
   const entered = useExperience((s) => s.entered);
   const activeSpecies = useExperience((s) => s.activeSpecies);
+  const activeOrigin = useExperience((s) => s.activeOrigin);
   const setCursor = useExperience((s) => s.setCursor);
   const stageRef = useRef<HTMLDivElement>(null);
   const ambientRef = useRef<HTMLAudioElement>(null);
@@ -32,6 +33,15 @@ export function SpeciesField() {
     else a.pause();
   }, [audioOn, entered, activeSpecies]);
 
+  // Esc closes the About panel. It has an X button and a click-away backdrop, but neither
+  // is reachable from the keyboard, and this mirrors the same handler in SpeciesDetail.
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAboutOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [aboutOpen]);
+
   // Camera look-around: mouse Y pans up/down to reveal the overflowing top/bottom rows, mouse X
   // pans left/right to look across the field; small rotateX/rotateY add a 3D "turn the head" feel.
   useEffect(() => {
@@ -41,9 +51,19 @@ export function SpeciesField() {
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+
+      // Park the camera entirely while a story is open. Freezing the targets (the `held`
+      // flag below) stopped the camera MOVING but left the loop reading window dimensions,
+      // running four damp() calls and rewriting stageRef's transform every frame; which
+      // re-composites the whole 3D field behind a detail view that fully covers it.
+      // Skipping the work leaves the transform exactly where it was.
+      if (useExperience.getState().activeSpecies !== null) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       // Pan range = exactly how far the rows overflow the screen, so you can reach the
       // hidden rows but never pan past them into empty background. On touch layouts the
-      // rows overflow on purpose and the vertical swipe (touchPan) is what pans — the
+      // rows overflow on purpose and the vertical swipe (touchPan) is what pans; the
       // raw pointer can't be used there because touches also fire pointermove and the
       // camera would jump to wherever the finger lands.
       const gridH = galleryGridHeight(window.innerWidth, window.innerHeight);
@@ -82,10 +102,36 @@ export function SpeciesField() {
     <>
       {/* FIELD with perspective; the stage inside is the moving "camera".
           The extra motion wrapper plays a one-off cinematic entrance on Enter: the whole
-          field starts deep in the scene, tilted away, and dollies forward into place —
+          field starts deep in the scene, tilted away, and dollies forward into place,
           selling the 3D space. It's a separate element because the camera loop overwrites
           stageRef's transform imperatively every frame. */}
-      <div data-field className="fixed inset-0 z-0 overflow-hidden" style={{ perspective: '1200px' }}>
+      {/* The field disperses while a species is in focus: it scales up ABOUT THE CLICKED
+          CARD, so every other animal slides outward away from the one you chose and off
+          the edges, fading as it goes. Scaling the perspective container (rather than the
+          inner dolly element, which owns the long entry animation and must not be
+          disturbed) scales the composited result without flattening the cards' 3D context.
+          transform-origin is in element coords, and this box is fixed inset-0, so the
+          viewport coords the store already holds can be used directly.
+          Input is already locked via inputLocked() in InfiniteGallery, so a faded field
+          can't be clicked through. */}
+      <motion.div
+        data-field
+        className="fixed inset-0 z-0 overflow-hidden"
+        style={{
+          perspective: '1200px',
+          transformOrigin: activeOrigin
+            ? `${activeOrigin.cx}px ${activeOrigin.cy}px`
+            : 'center center',
+        }}
+        animate={{
+          opacity: activeSpecies !== null ? 0 : 1,
+          scale: activeSpecies !== null ? 1.45 : 1,
+        }}
+        transition={{
+          duration: activeSpecies !== null ? 0.9 : 0.9,
+          ease: activeSpecies !== null ? ease.expoOut : ease.quartInOut,
+        }}
+      >
         <motion.div
           className="h-full w-full"
           style={{ transformStyle: 'preserve-3d' }}
@@ -104,9 +150,9 @@ export function SpeciesField() {
             <InfiniteGallery list={list} />
           </div>
         </motion.div>
-      </div>
+      </motion.div>
 
-      {/* A single breath of light as the veil parts — blooms over the field, then gone. */}
+      {/* A single breath of light as the veil parts, blooms over the field, then gone. */}
       {entered && (
         <motion.div
           className="pointer-events-none fixed inset-0 z-[45]"
@@ -120,7 +166,7 @@ export function SpeciesField() {
         />
       )}
 
-      {/* TOP CHROME — settles in last, after the field has arrived */}
+      {/* TOP CHROME, settles in last, after the field has arrived */}
       <div className="pointer-events-none fixed left-0 right-0 top-0 z-[60] flex items-center justify-between px-[3vw] py-6">
         <motion.div
           className="flex flex-col items-start"
@@ -169,7 +215,7 @@ export function SpeciesField() {
         <span className={`block h-2 w-2 rounded-full ${audioOn ? 'bg-[#84935a]' : 'bg-ink/40'}`} />
       </motion.button>
 
-      {/* ABOUT — memorial note about the project */}
+      {/* ABOUT, memorial note about the project */}
       <AnimatePresence>
         {aboutOpen && (
           <motion.div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
@@ -231,19 +277,13 @@ export function SpeciesField() {
                   phút lặng để nhớ về chúng, và cùng nhau gìn giữ những loài vẫn còn kịp cứu.
                 </p>
               </div>
-              <button
-                onClick={() => setAboutOpen(false)}
-                className="mt-8 inline-block border border-ink px-6 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-ink transition-colors hover:bg-ink hover:text-cream"
-              >
-                Đóng
-              </button>
               </div>
             </motion.article>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Ambient background track — drop a file at public/audio/ambient.mp3 (silent if absent) */}
+      {/* Ambient background track, drop a file at public/audio/ambient.mp3 (silent if absent) */}
       <audio ref={ambientRef} src="/audio/ambient.mp3" loop preload="none" />
     </>
   );

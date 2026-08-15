@@ -4,14 +4,14 @@ import { pointer } from '@/lib/pointer';
 
 // Background atmosphere, two delicate layers that keep the paper feeling alive:
 //
-//  1. Dappled light (CSS, .atmo-* in globals.css) — three huge, ultra-faint warm
+//  1. Dappled light (CSS, .atmo-* in globals.css); three huge, ultra-faint warm
 //     light / sage / shade patches drifting on 90–120s loops BEHIND the cards,
 //     like late-afternoon light moving slowly across a sheet of paper.
-//  2. Dust motes (this canvas) — a handful of tiny warm-ink specks floating up
+//  2. Dust motes (this canvas); a handful of tiny warm-ink specks floating up
 //     IN FRONT of the cards with a whisper of mouse parallax, like dust caught
 //     in the light of an archive room.
 //
-// Everything is transform/opacity or a ~20-dot canvas pass — compositor-cheap,
+// Everything is transform/opacity or a ~20-dot canvas pass; compositor-cheap,
 // pointer-events-none, and it respects prefers-reduced-motion.
 export function Atmosphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -43,12 +43,12 @@ export function Atmosphere() {
 
     interface Mote {
       x: number; y: number;
-      r: number;        // 0.6–2 px — specks, not snow
+      r: number;        // 0.6–2 px, specks, not snow
       rise: number;     // px/s upward
       swayAmp: number;
       swayFreq: number;
       phase: number;
-      depth: number;    // 0..1 — parallax strength + brightness
+      depth: number;    // 0..1, parallax strength + brightness
       life: number;     // 0..1
       vlife: number;
     }
@@ -85,7 +85,7 @@ export function Atmosphere() {
         if (m.life >= 1 || m.y < -4) { motes[i] = m = spawn(); continue; }
 
         const sway = Math.sin(t * m.swayFreq * Math.PI * 2 + m.phase) * m.swayAmp;
-        // deeper motes drift more with the mouse — a whisper of parallax
+        // deeper motes drift more with the mouse; a whisper of parallax
         const px = -pointer.nx * 10 * m.depth;
         const py = -pointer.ny * 7 * m.depth;
         const env = Math.sin(Math.PI * m.life);       // fade in → out
@@ -108,13 +108,13 @@ export function Atmosphere() {
 
   return (
     <>
-      {/* dappled light — BEHIND the card field (same z, earlier in the DOM) */}
+      {/* dappled light, BEHIND the card field (same z, earlier in the DOM) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
         <div className="atmo-patch atmo-a" />
         <div className="atmo-patch atmo-b" />
         <div className="atmo-patch atmo-c" />
       </div>
-      {/* dust motes — in front of the field, behind chrome & vignette */}
+      {/* dust motes, in front of the field, behind chrome & vignette */}
       <canvas
         ref={canvasRef}
         aria-hidden

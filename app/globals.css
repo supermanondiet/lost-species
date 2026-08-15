@@ -11,7 +11,7 @@
 
 html, body { margin: 0; padding: 0; }
 
-/* No text/element highlighting, no image drag-ghosts, no tap highlight — keep the
+/* No text/element highlighting, no image drag-ghosts, no tap highlight; keep the
    experience feeling like a physical space rather than a selectable web page. */
 * {
   -webkit-user-select: none;
@@ -31,7 +31,7 @@ body {
 
 /* Hide the native cursor only once inside the experience (custom cursor takes over).
    During the loader the native cursor stays, so the Enter button is easy to click.
-   Gate on min-width:768px so it matches the custom cursor (which is `md:block`) —
+   Gate on min-width:768px so it matches the custom cursor (which is `md:block`),
    otherwise a narrow window hides the native cursor with nothing drawn in its place. */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   html.experience-on, html.experience-on * { cursor: none !important; }
@@ -58,7 +58,7 @@ html.experience-on, html.experience-on body {
 
 ::selection { background: transparent; }
 
-/* Mobile: much lighter card shadow — soft shadows under 3D transforms are the main GPU
+/* Mobile: much lighter card shadow; soft shadows under 3D transforms are the main GPU
    cost on phones, so trade depth for a smoother frame rate on small screens. */
 @media (max-width: 767px) {
   .card-paper {
@@ -67,7 +67,7 @@ html.experience-on, html.experience-on body {
 }
 
 /* Atmosphere: huge ultra-faint light/shade patches drifting across the paper on
-   90–120s loops — dappled late-afternoon light. Transform/opacity only. */
+   90–120s loops, dappled late-afternoon light. Transform/opacity only. */
 .atmo-patch {
   position: absolute;
   width: 110vmax;
@@ -81,13 +81,13 @@ html.experience-on, html.experience-on body {
   opacity: 0.09;
   animation: atmo-drift-a 90s ease-in-out infinite alternate;
 }
-.atmo-b { /* faint sage — echoes the UI's green accent, lower-right */
+.atmo-b { /* faint sage, echoes the UI's green accent, lower-right */
   right: -50vmax; bottom: -55vmax;
   background: radial-gradient(circle at 50% 50%, rgba(132, 147, 90, 0.8), transparent 62%);
   opacity: 0.06;
   animation: atmo-drift-b 120s ease-in-out infinite alternate;
 }
-.atmo-c { /* soft shade pass — gives the light something to move against */
+.atmo-c { /* soft shade pass, gives the light something to move against */
   left: 5vmax; bottom: -65vmax;
   background: radial-gradient(circle at 50% 50%, rgba(118, 104, 78, 0.7), transparent 65%);
   opacity: 0.05;
@@ -112,8 +112,8 @@ html.experience-on, html.experience-on body {
   .atmo-c { display: none; }
 }
 
-/* Entrance cascade: cards "develop" one after another as the veil parts. Opacity only —
-   the wave loop owns each card's transform — staggered per card via --reveal-delay. */
+/* Entrance cascade: cards "develop" one after another as the veil parts. Opacity only;
+   the wave loop owns each card's transform, staggered per card via --reveal-delay. */
 .card-fx { opacity: 0; }
 html.experience-on .card-fx {
   animation: card-develop 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;

@@ -26,7 +26,7 @@ export function CustomCursor() {
       s.rx = lerp(s.rx, pointer.x, 0.15);
       s.ry = lerp(s.ry, pointer.y, 0.15);
 
-      // velocity-based grow (subtle, capped) — uniform so the label stays upright.
+      // velocity-based grow (subtle, capped); uniform so the label stays upright.
       const stretch = clamp(pointer.speed / 60, 0, 0.35);
 
       if (dot.current) {

@@ -1,8 +1,8 @@
 // Build-time image pass. Reads the full-quality source photos from `assets/species-src/`
 // and writes two web-ready WebP renditions into `public/species/`:
 //
-//   thumb/<slug>.webp  640px  — the polaroid frame in the gallery + the preloader contact sheet
-//   full/<slug>.webp  1024px  — the detail view
+//   thumb/<slug>.webp  640px; the polaroid frame in the gallery + the preloader contact sheet
+//   full/<slug>.webp  1024px; the detail view
 //
 // Source files are named in Vietnamese ("Voọc mũi hếch.jpg"). Those names survive locally
 // but are a deployment hazard: macOS writes the diacritics as NFD, Linux/Vercel serves NFC,
@@ -18,9 +18,14 @@ import path from 'node:path';
 const SRC = 'assets/species-src';
 const OUT = 'public/species';
 
+// The sources are 1024x1024, and the detail view now shows `full` at 1:1; so this is the
+// last stop before the user's eye and every compression artefact survives. q82 visibly
+// mushed the fine engraved hatching in these illustrations, which is the exact content
+// WebP handles worst. q92 costs roughly 6.6 MB -> 9 MB across 27 files, which is a fair
+// trade for an experience whose whole point is the imagery.
 const RENDITIONS = [
   { dir: 'thumb', width: 640, quality: 72 },
-  { dir: 'full', width: 1024, quality: 82 },
+  { dir: 'full', width: 1024, quality: 92 },
 ];
 
 // Vietnamese -> ASCII slug. NFD splits the base letter from its combining marks so the

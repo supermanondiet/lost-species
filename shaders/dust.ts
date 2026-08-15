@@ -23,7 +23,7 @@ export const dustVertex = /* glsl */ `
     p.y += cos(t * 0.8 + aPhase * 1.3) * uDrift * 0.7;
     p.z += sin(t * 0.6 + aPhase * 0.7) * uDrift * 0.5;
 
-    // Mouse parallax — closer particles (higher z) shift more.
+    // Mouse parallax; closer particles (higher z) shift more.
     float depth = (p.z + 6.0) / 12.0;        // 0..1
     p.xy += uMouse * depth * 0.6;
 

@@ -10,7 +10,7 @@ import { SpeciesField } from './SpeciesField';
 import { SpeciesDetail } from './SpeciesDetail';
 
 // Single-screen experience. The background is pure CSS (cream + radial vignette) for
-// performance — no WebGL canvas. The field owns its own virtual (infinite) scroll.
+// performance; no WebGL canvas. The field owns its own virtual (infinite) scroll.
 export default function Experience() {
   const entered = useExperience((s) => s.entered);
 
@@ -30,7 +30,7 @@ export default function Experience() {
       <Preloader />
       <SpeciesDetail />
 
-      {/* No blanket fade here — the field, chrome and cards each choreograph their own
+      {/* No blanket fade here, the field, chrome and cards each choreograph their own
           entrance (see SpeciesField / Preloader), which reads far richer than one crossfade. */}
       <main className="relative">
         <SpeciesField />
