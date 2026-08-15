@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence, animate, useIsPresent, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { SPECIES, photoSrc, Species } from '@/lib/species';
 import { useExperience, OriginRect } from '@/lib/store';
@@ -32,7 +32,14 @@ export function SpeciesDetail() {
   // here. Enough to tell the two entrances apart without extra state.
   const walked = !origin;
 
-  const [dir, setDir] = useState(1);
+  // A ref, not state. setActive() writes to the zustand store, which notifies subscribers
+  // synchronously, so the re-render it triggers could land BEFORE React committed a
+  // setDir() from the same handler. The arriving page would then mount reading the
+  // PREVIOUS direction, and framer only reads `initial` at mount, so the wrong direction
+  // stuck: "Loài trước" entered from the right exactly like "Loài tiếp theo". Mutating a
+  // ref before setActive means whichever render the store triggers already sees the new
+  // value.
+  const dirRef = useRef(1);
   // Held for the length of a slide so a second walk can't start mid-move and leave three
   // pages stacked.
   const busy = useRef(false);
@@ -42,7 +49,7 @@ export function SpeciesDetail() {
   const goSpecies = (step: number) => {
     if (index < 0 || busy.current) return;
     busy.current = true;
-    setDir(step >= 0 ? 1 : -1);
+    dirRef.current = step >= 0 ? 1 : -1;
     setActive(SPECIES[(index + step + SPECIES.length) % SPECIES.length].id, null);
     window.clearTimeout(unlockRef.current);
     unlockRef.current = window.setTimeout(() => { busy.current = false; }, reduce ? 2000 : 3400);
@@ -69,25 +76,16 @@ export function SpeciesDetail() {
     return () => window.removeEventListener('keydown', onKey);
   }, [species, index, setActive]);
 
-  // The incoming page crosses a full viewport; the outgoing one only travels 55% and
-  // recedes while it does. That asymmetry is the depth cue; two planes moving at
-  // different rates read as space, where a matched 1:1 slide reads as a flat carousel.
-  // Reduced motion keeps the same unhurried pace and simply travels less far. The original
-  // branch collapsed the durations (0.5s over 24% of the screen), which is not an
+  // Both pages travel the SAME distance at the SAME speed. They are adjacent frames of a
+  // filmstrip, not two sheets sliding over one another: giving the outgoing page a longer
+  // duration made it lag behind and get covered, which showed as a hard vertical seam
+  // through the artwork.
+  //
+  // Reduced motion keeps the unhurried pace and simply travels less far. Collapsing the
+  // duration instead (the original branch ran 0.5s over 24% of the screen) is not an
   // accommodation; it is the same movement fired three times as fast, and fast motion is
   // exactly what vestibular sensitivity reacts to.
-  //
-  // Both pages move the SAME distance. They are adjacent frames of a filmstrip, not two
-  // sheets sliding over one another.
   const travel = reduce ? 55 : 100;
-  // Two different durations on purpose. The arriving page takes 2.2s; the page it replaces
-  // takes 2.9s, so it is still drifting after the new one has settled. Matching them makes
-  // the two read as one rigid object being swapped; letting the outgoing layer trail is
-  // what produces continuous flow and depth.
-  // One duration for both pages. Giving the outgoing page a longer one made it lag behind
-  // and get covered by the incoming page; which is the overlap: a hard vertical seam
-  // cutting through the artwork, made worse by both pages being the same cream so the join
-  // reads as clipped content rather than as an edge. Moving in lockstep, they never overlap.
   const dur = reduce ? 1.8 : 3.2;
 
   return (
@@ -106,21 +104,26 @@ export function SpeciesDetail() {
               the clicked card carries that entrance instead. Every page after it slides.
               Default (sync) mode so both pages are on screen and genuinely travel past each
               other; "wait" would empty the screen between them. */}
-          <AnimatePresence initial={false} custom={dir}>
+          <AnimatePresence initial={false} custom={dirRef.current}>
             <motion.div
               key={species.id}
-              custom={dir}
-              // Fully opaque the whole way across. A translucent incoming page lets you see
-              // the outgoing one THROUGH it, which muddles the two together instead of
-              // reading as one solid page handing over to the next.
-              initial={{ x: `${travel * dir}%` }}
-              animate={{ x: '0%' }}
-              // No scale: a page that shrinks while it slides no longer lines up
-              // edge-to-edge with the one following it, which reopens the seam.
-              exit={{
-                x: `${-travel * dir}%`,
-                transition: { duration: dur, ease: ease.page },
+              custom={dirRef.current}
+              // VARIANTS, not inline objects. `custom` is the only way to hand the current
+              // direction to a page that is LEAVING, because AnimatePresence re-renders the
+              // stored element it captured on an earlier render, which still carries the old
+              // direction. But custom is only consulted when the target is a variant
+              // function; against an inline exit={{ ... }} it is silently ignored, which is
+              // why the outgoing page kept exiting the same way whichever button was pressed.
+              variants={{
+                enter: (d: number) => ({ x: `${travel * d}%` }),
+                center: { x: '0%' },
+                // No scale: a page that shrinks while it slides no longer lines up
+                // edge-to-edge with the one following it, which reopens the seam.
+                exit: (d: number) => ({ x: `${-travel * d}%` }),
               }}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={{ duration: dur, ease: ease.page }}
               style={{ willChange: 'transform' }}
               // NO background and no shadow on the page; this was the mistake behind the
@@ -140,7 +143,6 @@ export function SpeciesDetail() {
                 origin={origin}
                 onWalk={goSpecies}
                 index={index}
-                dir={dir}
                 reduce={!!reduce}
               />
             </motion.div>
@@ -177,7 +179,6 @@ function SpeciesStory({
   origin,
   onWalk,
   index,
-  dir,
   reduce,
 }: {
   species: Species;
@@ -185,7 +186,6 @@ function SpeciesStory({
   origin: OriginRect | null;
   onWalk: (step: number) => void;
   index: number;
-  dir: number;
   reduce: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
